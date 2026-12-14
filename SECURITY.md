@@ -3,11 +3,13 @@
 ## Supported versions
 
 v0.1.x is the current preview line. DSH itself is preview software; treat this
-plugin as preview too. 0.1.10 aligns the settings routes with DSH 0.2.2-rc.5:
-each route declares `auth: 'required'` on WebServer, while the legacy
-`Connection.requestRejection` fence is still used when an older host exposes
-it. The default `searxng` search and `readable-http` fetch boundaries are
-unchanged. The `wire-http` fetch path introduced in 0.1.6 remains opt-in.
+plugin as preview too. 0.1.11 aligns the package and Client build with DSH
+0.3.0-rc.2 (React 19, Cordis 4.2, Node.js 24.22.3) while retaining the
+0.2.3-alpha.2 route contract: each settings route declares `auth: 'required'`
+on WebServer, and the legacy `Connection.requestRejection` fence is still used
+when an older host exposes it. The default `searxng` search and
+`readable-http` fetch boundaries are unchanged. The `wire-http` fetch path
+introduced in 0.1.6 remains opt-in.
 
 ## Reporting
 

@@ -103,7 +103,8 @@ export function SettingsPage({ form, web, credentials, t, locale }: SettingsPage
   const [instanceResults, setInstanceResults] = useState<Record<string, InstanceTestResult>>({})
   const [refreshingAdapters, setRefreshingAdapters] = useState(false)
   const probeGeneration = useRef(0)
-  const probeController = useRef<AbortController>()
+  const editGeneration = useRef(0)
+  const probeController = useRef<AbortController | undefined>(undefined)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -130,13 +131,17 @@ export function SettingsPage({ form, web, credentials, t, locale }: SettingsPage
     return () => { cancelled = true }
   }, [adapters, credentials])
 
+  const renderGeneration = editGeneration.current
   useEffect(() => {
     if (dirty || snapshot.status !== 'ready') return
+    // A save completion can schedule this effect just before the user edits;
+    // do not let that stale clean-state reset overwrite the newer draft.
+    if (editGeneration.current !== renderGeneration) return
     probeGeneration.current += 1
     setDraft(normalize(snapshot.value))
     setSearchProbe(undefined)
     setProbingSearch(false)
-  }, [dirty, snapshot.revision, snapshot.status])
+  }, [dirty, snapshot.revision, snapshot.status, renderGeneration])
 
   const readOnly = snapshot.status !== 'ready' || snapshot.writable === false
   const currentSearch = webSnapshot.value?.searchProvider ?? ''
@@ -164,6 +169,7 @@ export function SettingsPage({ form, web, credentials, t, locale }: SettingsPage
 
   const edit = (next: StoredConfig): void => {
     probeGeneration.current += 1
+    editGeneration.current += 1
     setDraft(next)
     setDirty(true)
     setMessage(undefined)
@@ -204,6 +210,7 @@ export function SettingsPage({ form, web, credentials, t, locale }: SettingsPage
 
   const save = async (): Promise<void> => {
     if (errors.length > 0 || readOnly) return
+    const generation = editGeneration.current
     setSaving(true)
     setMessage(undefined)
     try {
@@ -211,7 +218,7 @@ export function SettingsPage({ form, web, credentials, t, locale }: SettingsPage
       const base = normalize(snapshot.base as StoredConfig | undefined)
       const ops = diffSections(draft, current, base)
       if (ops.length === 0) {
-        setDirty(false)
+        if (editGeneration.current === generation) setDirty(false)
         setMessage(t('clean'))
         return
       }
@@ -221,10 +228,13 @@ export function SettingsPage({ form, web, credentials, t, locale }: SettingsPage
         setMessage(t('conflict'))
         return
       }
-      setDirty(false)
       setConflict(false)
       setMessage(t('saved'))
-      setPreview(undefined)
+      // Do not clear a draft the user edited while the write was in flight.
+      if (editGeneration.current === generation) {
+        setDirty(false)
+        setPreview(undefined)
+      }
       await refreshStatus()
     } catch (error) {
       setMessage(error instanceof Error ? error.message : String(error))

@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        node: ['24.9', '24']
+        node: ['24.22.3', '24']
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

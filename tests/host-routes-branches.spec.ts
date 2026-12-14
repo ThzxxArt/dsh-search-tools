@@ -230,7 +230,7 @@ describe('route registration and rejection', () => {
     } as unknown as SearchToolsService
     registerRoutes(ctx, depsOf({ adapters }))
     const status = await call(handlers, 'status', requestOf({}, 'GET'), responseOf())
-    expect(JSON.parse(status.body)).toMatchObject({ version: '0.1.10', search: { adapter: 'searxng' } })
+    expect(JSON.parse(status.body)).toMatchObject({ version: '0.1.11', search: { adapter: 'searxng' } })
     const list = await call(handlers, 'adapters', requestOf({}, 'GET'), responseOf())
     expect(JSON.parse(list.body).search[0].id).toBe('search')
   })

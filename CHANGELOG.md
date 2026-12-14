@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.1.11 — 2026-12-14
+
+### Changed
+
+- DSH baseline now accepts `^0.2.3-alpha.2 || ^0.3.0-rc.2`; development and
+  package metadata use DSH `0.3.0-rc.2`, Cordis `4.2`, Schemastery `3.20`,
+  and Node.js `^24.22.3 || >=26.13.1`.
+- Rebuilt the Web Client with React 19.3 for DSH 0.3. The Client still imports
+  `@deepseek-ai/dsh-client-ui-primitives` from the package root: 0.2.3 has no
+  `/client` subpath, and DSH 0.3 explicitly maps that root to the same Client
+  module in the browser.
+- CI and Release verification matrices now run Node 24.22.3 and 24.
+
+### Fixed
+
+- React 19 typing requires an explicit initial value for `useRef`; the probe
+  abort controller now uses `useRef<AbortController | undefined>(undefined)`.
+- A save completion no longer resets a draft edited while the write was in
+  flight. The clean-state sync effect skips a stale reset when the edit
+  generation changed, so React 19 batching cannot silently discard the newer
+  edit.
+
+### Unchanged
+
+- Settings route shapes, search/fetch adapters, provider ids, tool schemas,
+  configuration shape, and default engines are unchanged; no project
+  migration is required.
+- Version metadata and default User-Agents report `0.1.11`.
+
+### Tests
+
+- 424 offline tests pass (10 live tests skipped); coverage is 91.93% statements,
+  86.33% branches, 92.45% functions, and 95.69% lines.
+- Real-browser smoke tests passed on DSH 0.3.0-rc.2 and 0.2.3-alpha.2; both
+  loaded Settings → Search Tools and reported `0.1.11` without console errors.
+
 ## 0.1.10 — 2026-11-19
 
 ### Fixed

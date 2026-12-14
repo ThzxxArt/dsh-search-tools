@@ -32,10 +32,10 @@ const SEARCH_ROUTE_TIMEOUT_OVERHEAD_MS = 5_000
 const STATUS_LOOKUP_TIMEOUT_MS = 1_000
 
 /**
- * DSH 0.2.2-rc.2 moved browser admission into WebServer's `auth` policy and
- * removed `Connection.requestRejection`. Older hosts still expose the method;
- * keep it as an optional compatibility fence while every route also declares
- * `auth: 'required'` for current hosts.
+ * DSH 0.2.3 / 0.3 admit browser requests through WebServer's `auth` policy.
+ * A few 0.2.2-era hosts still expose `Connection.requestRejection`; keep it as
+ * an optional compatibility fence while every route also declares
+ * `auth: 'required'` for the supported hosts.
  */
 interface ConnectionFence {
   requestRejection?(request: { headers: IncomingMessage['headers'] }): 401 | 403 | undefined
@@ -80,8 +80,8 @@ export function registerRoutes(ctx: Context, deps: RouteDeps): void {
   }
 
   const auth = 'required' as const
-  // Published 0.2.2-rc.5 typings predate `auth`; the checkout already requires
-  // it. The intersection keeps this file compiling against both contracts.
+  // The supported hosts type `auth` on WebRoute; the intersection keeps the
+  // route literals narrowed to the required policy.
   const register = (route: WebRoute & { auth: 'required' }): (() => void) =>
     ctx.webServer.register(route)
 

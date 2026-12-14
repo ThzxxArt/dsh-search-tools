@@ -1,3 +1,4 @@
+import { once } from 'node:events'
 import { createServer as createHttpServer, request as httpRequest } from 'node:http'
 import { connect as netConnect, createServer as createNetServer, Socket, type AddressInfo } from 'node:net'
 import type { Duplex } from 'node:stream'
@@ -136,8 +137,10 @@ describe('wire-http loopback egress guard', () => {
     })
     guards.push(guard)
     const proxy = await guard.start()
+    const accepted = once(upstream, 'connection')
     const { socket, response } = await connectTunnel(proxyPort(proxy), 'public.example:443')
     expect(response).toContain('200 Connection Established')
+    await accepted
     expect(attempts).toBe(2)
     expect(upstreamConnections).toBe(1)
     socket.destroy()
